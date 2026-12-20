@@ -1,0 +1,15 @@
+media/
+evidence/
+runs/
+secrets/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+configs/model_probe_results.lock
+configs/model_probe_results.tmp
+harbor/tasks/
+harbor/jobs/
+archive/synthetic/media/
+archive/synthetic/evidence/
+.venv/
+*.pyc

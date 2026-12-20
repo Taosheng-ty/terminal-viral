@@ -1,0 +1,14 @@
+[project]
+name = "wowbench"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2", "pyyaml", "boto3", "openai", "aws-bedrock-token-generator", "httpx", "numpy", "pillow", "opencv-python-headless", "imageio-ffmpeg", "soundfile", "rapidfuzz", "yt-dlp", "scipy", "beautifulsoup4", "lxml", "h2"]
+[project.scripts]
+wowbench = "wowbench.cli:main"
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]

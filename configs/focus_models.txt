@@ -1,0 +1,1 @@
+claude-fable-5-2 claude-opus-5-5 claude-sonnet-5-5 claude-haiku-5-5 gpt-6.2-astra gpt-5.5 gpt-6-astra gpt-5.6-luna kimi-k2.5 glm-5 deepseek-v3.2 grok-4.7
