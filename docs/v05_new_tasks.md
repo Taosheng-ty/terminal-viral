@@ -1,4 +1,4 @@
-# Terminal-Wild v05 新题索引（207 题）
+# Terminal-Viral v05 新题索引（207 题）
 
 每个任务目录：`harbor/tasks_v05/<task_id>/`。题面 `instruction.md`，输入 `environment/input/`，答案 `tests/ground_truth.json`。
 

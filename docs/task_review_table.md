@@ -1,4 +1,4 @@
-# Terminal-Wild 全部规范想法（按类别、优先级排序）
+# Terminal-Viral 全部规范想法（按类别、优先级排序）
 
 由 `python scripts/build_task_review.py` 生成。每行一个规范想法；“无任务”不列。
 

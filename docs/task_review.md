@@ -1,4 +1,4 @@
-# Terminal-Wild 任务想法总评
+# Terminal-Viral 任务想法总评
 
 本文件由 `python scripts/build_task_review.py` 生成。所有数字由脚本计算。
 每个想法的完整信息在 `data/task_ideas.jsonl`，每条标注行在 `data/task_review.jsonl`，各类清单在 `data/task_review_checks.json`，全表在 `docs/task_review_table.md`。
