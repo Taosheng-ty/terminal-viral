@@ -104,9 +104,78 @@ def scorer_text(inst: dict) -> list[str]:
     return [t]
 
 
-def video_frames(path: Path, start: float, dur: float) -> list[Image.Image]:
-    out = subprocess.run([FF, "-v", "error", "-ss", f"{start:.2f}", "-t", f"{dur:.2f}", "-i", str(path), "-vf",
-                          f"fps={FPS},scale={W}:{H-40}:force_original_aspect_ratio=decrease,pad={W}:{H-40}:(ow-iw)/2:(oh-ih)/2:color=0x10121880",
+_CASCADES = None
+AVOID_FACES = False
+# Per-instance crop so that the GIF shows the task without the presenter: (x, y, w, h) applied from `from_s` on;
+# before that the full frame is used. y1_pen_motion_text_0002: writing fills the frame for 1.2 s, then moves to a
+# picture-in-picture window at the top left while the presenter talks.
+VIDEO_CROPS = {"y1_pen_motion_text_0002": {"crop": (64, 97, 522, 291), "from_s": 1.2}}
+# Per-instance (start, length) in seconds: the window where bystanders' faces are smallest / most blurred.
+VIDEO_STARTS = {"p4_meme_format_6073": (0.0, 5.5)}
+
+
+def _cascades():
+    global _CASCADES
+    if _CASCADES is None:
+        import cv2
+        _CASCADES = [cv2.CascadeClassifier(cv2.data.haarcascades + n) for n in
+                     ("haarcascade_frontalface_default.xml", "haarcascade_profileface.xml")]
+    return _CASCADES
+
+
+def has_face(im: Image.Image, min_frac: float = 0.045) -> bool:
+    """True when a Haar cascade finds a face at least `min_frac` of the frame width wide (owner: no faces in GIFs)."""
+    import cv2
+    g = np.asarray(im.convert("L"))
+    scale = 640 / max(g.shape)
+    if scale < 1:
+        g = cv2.resize(g, None, fx=scale, fy=scale)
+    g = cv2.equalizeHist(g)
+    m = int(g.shape[1] * min_frac)
+    for c in _cascades():
+        if len(c.detectMultiScale(g, scaleFactor=1.1, minNeighbors=5, minSize=(m, m))):
+            return True
+    return False
+
+
+def face_free_window(path: Path, dur: float, need: float) -> tuple[float, float] | None:
+    """Longest run of face-free seconds in the clip (sampled at 1 fps); returns (start, length) or None if < 3 s."""
+    step = 1.0
+    n = max(1, int(dur / step))
+    out = subprocess.run([FF, "-v", "error", "-i", str(path), "-vf", f"fps=1/{step},scale=320:-2", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=900).stdout
+    # frame height unknown until decoded: derive from byte count
+    if not out:
+        return None
+    # find height such that len % (320*h*3) == 0 and count close to n
+    h = None
+    for cand in range(100, 400):
+        if len(out) % (320 * cand * 3) == 0 and abs(len(out) // (320 * cand * 3) - n) <= 2:
+            h = cand; break
+    if h is None:
+        return None
+    k = len(out) // (320 * h * 3)
+    arr = np.frombuffer(out[: k * 320 * h * 3], dtype=np.uint8).reshape(k, h, 320, 3)
+    flags = [has_face(Image.fromarray(a)) for a in arr]
+    best, cur, cur_start = (0, 0.0), 0, 0
+    for i, f in enumerate(flags + [True]):
+        if not f:
+            if cur == 0:
+                cur_start = i
+            cur += 1
+        else:
+            if cur > best[0]:
+                best = (cur, cur_start * step)
+            cur = 0
+    if best[0] * step < 3.0:
+        return None
+    return best[1], min(best[0] * step, need)
+
+
+def video_frames(path: Path, start: float, dur: float, crop: tuple | None = None) -> list[Image.Image]:
+    vf = (f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," if crop else "") + \
+         f"fps={FPS},scale={W}:{H-40}:force_original_aspect_ratio=decrease,pad={W}:{H-40}:(ow-iw)/2:(oh-ih)/2:color=0x10121880"
+    out = subprocess.run([FF, "-v", "error", "-ss", f"{start:.2f}", "-t", f"{dur:.2f}", "-i", str(path), "-vf", vf,
                           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, timeout=600).stdout
     n = len(out) // (W * (H - 40) * 3)
     arr = np.frombuffer(out[: n * W * (H - 40) * 3], dtype=np.uint8).reshape(n, H - 40, W, 3)
@@ -179,13 +248,27 @@ def build(inst: dict, cat: str, tax: dict, out: Path) -> dict:
     n_media = int(MEDIA_S * FPS)
     if kind == "video":
         dur = probe_duration(path)
-        start = max(0.0, min(dur - MEDIA_S, dur * 0.25)) if dur > MEDIA_S else 0.0
-        vf = video_frames(path, start, MEDIA_S)
+        if inst["instance_id"] in VIDEO_CROPS:
+            c = VIDEO_CROPS[inst["instance_id"]]; start = 0.0
+            vf = video_frames(path, 0.0, c["from_s"]) + video_frames(path, c["from_s"], MEDIA_S - c["from_s"], c["crop"])
+        else:
+            if AVOID_FACES:
+                win = face_free_window(path, dur, MEDIA_S)
+                if win is None:
+                    print(f"[faces] {inst['instance_id']}: no face-free window, skipped"); return None
+                start, length = win
+            elif inst["instance_id"] in VIDEO_STARTS:
+                start, length = VIDEO_STARTS[inst["instance_id"]]
+            else:
+                start = max(0.0, min(dur - MEDIA_S, dur * 0.25)) if dur > MEDIA_S else 0.0; length = MEDIA_S
+            vf = video_frames(path, start, length)
         if not vf:
             vf = image_frames(path, n_media) if path.suffix.lower() in (".jpg", ".png", ".jpeg", ".webp") else []
         for k, f in enumerate(vf[:n_media]):
             frames.append(hud(f, f"input_1{path.suffix}  video", f"t = {start + k / FPS:5.1f} s"))
     elif kind == "image":
+        if AVOID_FACES and has_face(Image.open(path).convert("RGB")):
+            print(f"[faces] {inst['instance_id']}: face in image, skipped"); return None
         for k, f in enumerate(image_frames(path, n_media)):
             frames.append(hud(f, f"input_1{path.suffix}  image", f"zoom {1 + 0.35 * k / (n_media - 1):.2f}x"))
     elif kind == "audio":
@@ -223,8 +306,11 @@ PERMISSIVE = re.compile(r"cc0|public.?domain|cc-by(?!-nc)|pexels|mit|apache|odc|
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--out", default="assets/gifs"); ap.add_argument("--only", nargs="*")
+    ap.add_argument("--avoid-faces", action="store_true", help="skip images with faces and pick face-free video windows (Haar cascade)")
     ap.add_argument("--pick", nargs="*", default=[], help="CATEGORY=INSTANCE_ID[:outname] to force the instance (and file name) for a category")
     a = ap.parse_args()
+    global AVOID_FACES
+    AVOID_FACES = a.avoid_faces
     tax = yaml.safe_load(open(ROOT / "data/taxonomy_v2.yaml"))["categories"]
     master = {json.loads(l)["instance_id"]: json.loads(l) for l in open(ROOT / "data/v1/master.jsonl")}
     inst = {}
@@ -267,18 +353,24 @@ def main():
             pick, outname = forced[cat]
         else:
             outname = cat
-        for tier in ([] if pick else tiers):
-            c = [i for i in tier if master.get(i, {}).get("category") == cat and inst[i]["inputs"]]
-            if c:
-                c.sort(key=lambda i: (-(audit.get(i, {}).get("interest") or 3), master[i]["frontier_acc"]))
-                pick = c[0]; break
-        if not pick:
+        cands = [pick] if pick else []
+        for tier in tiers:
+            c = [i for i in tier if master.get(i, {}).get("category") == cat and inst[i]["inputs"] and i not in cands]
+            c.sort(key=lambda i: (-(audit.get(i, {}).get("interest") or 3), master[i]["frontier_acc"]))
+            cands += c
+        if not cands:
             print(f"[skip] {cat}: no instance"); continue
         out = ROOT / a.out / f"{outname}.gif"
-        try:
-            row = build(inst[pick], cat, tax, out)
-        except Exception as e:  # noqa: BLE001
-            print(f"[fail] {cat} {pick}: {type(e).__name__}: {e}"); continue
+        row = None
+        for pick in cands[:12]:                  # first candidate that renders without a face wins
+            try:
+                row = build(inst[pick], cat, tax, out)
+            except Exception as e:  # noqa: BLE001
+                print(f"[fail] {cat} {pick}: {type(e).__name__}: {e}"); row = None
+            if row:
+                break
+        if not row:
+            print(f"[skip] {cat}: no face-free candidate"); continue
         row["file"] = f"{outname}.gif"; index.append(row); print(f"[ok] {outname:36} {pick:44} {row['kind']:5} {row['bytes']/1e6:.1f} MB")
     idx_path = ROOT / a.out / "index.json"
     if idx_path.exists():                                   # keep entries of categories not re-rendered in this run
