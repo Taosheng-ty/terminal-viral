@@ -57,7 +57,7 @@ PRE_RUNS = ["pilot_266_h2_rep1", "pilot_266_agentic_rep2", "pilot_266_agentic_re
 POST_RUNS = sorted(p.name for p in (ROOT / "runs").glob("v1_fill_*"))
 NOMEDIA_RUNS = sorted(p.name for p in (ROOT / "runs").glob("v1_nomedia_79_*"))
 BAD = {"unsupported_modality", "model_error", "timeout", "media_unavailable"}
-MIN_TASKS = 40
+MIN_TASKS = None  # only models with a result on every release task are reported (owner decision 2026-12-24)
 
 
 def tex(s: str) -> str:
@@ -152,7 +152,7 @@ def main():
     res = []
     for mk, per_task in att.items():
         ps = {i: sum(c for _, c, _, _ in lst) / len(lst) for i, lst in per_task.items() if lst}
-        if len(ps) < MIN_TASKS:
+        if len(ps) < len(ids):
             continue
         p = mean(ps.values()); se = math.sqrt(p * (1 - p) / len(ps))
         eps = [pr for lst in per_task.values() for (_, _, _, pr) in lst]
