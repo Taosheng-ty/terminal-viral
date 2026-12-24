@@ -30,6 +30,8 @@ class Img:
     fmt: str                        # "png" | "jpeg"
     path: str = ""                  # path inside the sandbox (for notes)
     saved_as: str = ""              # file name in the trajectory image dir
+    width: int = 0                  # pixel size as sent (0 = unknown); used for token estimates
+    height: int = 0
 
     @property
     def live(self) -> bool:
@@ -48,7 +50,7 @@ class LLMResponse:
 
 
 class LLMError(Exception):
-    """kind: fatal | context | image | throttle_exhausted | transient_exhausted"""
+    """kind: fatal | invalid_request | context | size | image | throttle_exhausted | transient_exhausted"""
 
     def __init__(self, kind: str, message: str):
         super().__init__(message)
@@ -57,13 +59,30 @@ class LLMError(Exception):
 
 _CONTEXT_PAT = re.compile(
     r"too long|context (length|window|limit)|maximum context|max(imum)? (input )?tokens|token limit|too many (input )?tokens(?!, please wait)"
-    r"|exceeds? the (model'?s? )?(maximum|max|limit)|input is too large|request too large|prompt is too long|reduce the length"
-    r"|content length exceeds|payload size|too large for model", re.I)
+    r"|exceeds? the (model'?s? )?(maximum|max|limit)|input is too large|prompt is too long|reduce the length"
+    r"|too large for model", re.I)
+# The request body (in practice: the image bytes) is too big. Unlike a context-length error this says nothing about
+# tokens, so clipping text does not help; the episode reacts by lowering its image byte budget.
+#   kimi-k2.5 on Converse: "Request exceeds the maximum allowed size" (about 2.5 MB of images)
+#   grok-4.7 on Converse:  "media inputs exceed the remaining encoded media budget after processing" (about 19 MB)
+_SIZE_PAT = re.compile(
+    r"exceeds the maximum allowed size|encoded media budget|request too large|request entity too large|payload size"
+    r"|payload too large|content length exceeds|body is too large|request size", re.I)
+# Opaque rejection without a cause. Seen from GPT models on Converse for (a) too many image bytes (about 18 MB of
+# noise JPEG, about 10 MB of large real photos) and (b) sporadically for small requests that pass when repeated.
+_INVALID_PAT = re.compile(r"the provided request is not valid", re.I)
 _IMAGE_PAT = re.compile(r"image|vision|modalit|multimodal|media", re.I)
+# server-side rejection of a specific image that comes back as a 5xx (vLLM: "GLM aspect ratio must be below 200:1, got
+# 1x1200"); retrying is pointless, the episode has to drop or resize the image instead
+# provider-side output block (Bedrock: ValidationException "Output blocked by content filtering policy"); the model
+# did answer, the provider withheld it -> status "refusal", never a retry and never a harness error
+_PROVIDER_BLOCK_PAT = re.compile(r"content filter|blocked by content|output blocked|guardrail|content_filter|content management policy", re.I)
+_IMAGE_REJECT_PAT = re.compile(r"aspect ratio|image (?:size|dimensions?|resolution)[^.]*(?:must|below|above|exceed|at least|at most)"
+                               r"|(?:too small|too large) (?:an )?image|image[^.]*too (?:small|large)|(?:min|max)imum image", re.I)
 
 
 def classify_error(exc: Exception) -> tuple[str, str]:
-    """-> (kind, message); kind in throttle | transient | auth | context | image | fatal."""
+    """-> (kind, message); kind in throttle | transient | auth | size | context | invalid_request | image | refusal | fatal."""
     msg = f"{type(exc).__name__}: {exc}"
     code, status = None, None
     resp = getattr(exc, "response", None)
@@ -81,6 +100,10 @@ def classify_error(exc: Exception) -> tuple[str, str]:
         return "throttle", msg
     if code in ("ExpiredTokenException", "UnrecognizedClientException", "ExpiredToken") or status in (401, 403) and code != "AccessDeniedException":
         return "auth", msg
+    if _PROVIDER_BLOCK_PAT.search(low):
+        return "refusal", msg
+    if _IMAGE_REJECT_PAT.search(low):
+        return "image", msg
     if code in ("InternalServerException", "ModelTimeoutException", "ModelErrorException", "ModelStreamErrorException") \
             or (isinstance(status, int) and status >= 500) or status in (408, 409):
         return "transient", msg
@@ -88,8 +111,12 @@ def classify_error(exc: Exception) -> tuple[str, str]:
                 "ConnectionError", "APIConnectionError", "APITimeoutError", "ProtocolError", "ResponseStreamingError",
                 "TimeoutError", "ConnectionResetError", "RemoteProtocolError", "ReadTimeout", "ConnectTimeout"):
         return "transient", msg
+    if status == 413 or _SIZE_PAT.search(low):
+        return "size", msg
     if _CONTEXT_PAT.search(low):
         return "context", msg
+    if _INVALID_PAT.search(low):
+        return "invalid_request", msg
     if _IMAGE_PAT.search(low):
         return "image", msg
     return "fatal", msg
@@ -557,7 +584,10 @@ def make_client(model_cfg: dict, api: Optional[str] = None) -> BaseClient:
         return MantleChatClient(model_cfg)
     if api == "mantle_responses":
         return MantleResponsesClient(model_cfg)
-    raise ValueError(f"unknown api {api!r} (expected converse | mantle_chat | mantle_responses)")
+    if api == "openai_chat":                   # self-hosted / generic OpenAI-compatible server (llm_openai.py)
+        from .llm_openai import OpenAIChatClient
+        return OpenAIChatClient(model_cfg)
+    raise ValueError(f"unknown api {api!r} (expected converse | mantle_chat | mantle_responses | openai_chat)")
 
 
 # ----------------------------------------------------------------------------

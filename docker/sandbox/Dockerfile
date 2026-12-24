@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         fluidsynth fluid-soundfont-gm \
         build-essential pkg-config git curl ca-certificates \
         file bc jq less vim-tiny procps xxd unzip zip bzip2 xz-utils tree \
+        ripgrep flac bsdextrautils \
     && rm -rf /var/lib/apt/lists/*
 
 # CPU-only torch first so later packages (easyocr, ...) do not pull CUDA wheels.
@@ -33,7 +34,8 @@ RUN pip install \
         python-chess trimesh shapely pyclipper \
         pymupdf pdfplumber pypdf python-docx openpyxl \
         tqdm ipython requests pyyaml \
-        filterpy lap ffmpeg-python scenedetect
+        filterpy lap ffmpeg-python scenedetect \
+        exifread piexif imagehash PyWavelets jieba pypinyin
 
 # Optional heavier packages: each in its own layer, failure tolerated and recorded.
 RUN mkdir -p /opt/wowbench && touch /opt/wowbench/optional_status.txt

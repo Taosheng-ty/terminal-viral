@@ -33,11 +33,23 @@ def normalize_text(s: Any, ops: Any = None) -> str:
         ops = (ops,)
     if "nfkc" in ops:
         s = unicodedata.normalize("NFKC", s)
+        s = s.replace("♯", "#").replace("♭", "b")          # music accidentals: C♯ == C#, B♭ == Bb (NFKC leaves them)
     if "casefold" in ops:
         s = s.casefold()
     if "punctuation" in ops:
-        s = "".join(" " if unicodedata.category(ch).startswith("P") and ch not in "'’" else
-                    ("" if ch in "'’" else ch) for ch in s)
+        # Unicode punctuation becomes a space, apostrophes vanish. `#` is punctuation too, but it is part of the
+        # token when it follows a letter or digit (C#, F#4, Yp#4839): stripping it made "C" equal to "C#".
+        out = []
+        for k, ch in enumerate(s):
+            if ch in "'’":
+                continue
+            if ch == "#" and k > 0 and s[k - 1].isalnum():
+                out.append(ch)
+            elif unicodedata.category(ch).startswith("P"):
+                out.append(" ")
+            else:
+                out.append(ch)
+        s = "".join(out)
     if "whitespace" in ops:
         s = re.sub(r"\s+", " ", s)
     if "strip" in ops or "whitespace" in ops:

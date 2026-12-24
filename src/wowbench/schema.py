@@ -62,7 +62,7 @@ class Scorer(BaseModel):
 class Instance(BaseModel):
     instance_id: str
     family_id: str
-    track: Literal["source", "recreated"]      # source = third-party pilot media; recreated = clean-room generated/recorded
+    track: Literal["source", "recreated", "public"]      # source = third-party pilot media; recreated = clean-room generated/recorded
     source_candidate_ids: list[str] = []
     source_ids: list[str] = []
     variant_group: str                          # underlying experiment id; near-duplicates share it

@@ -13,3 +13,7 @@ archive/synthetic/media/
 archive/synthetic/evidence/
 .venv/
 *.pyc
+ViralBench_v04_media/
+harbor/tasks_v05/
+harbor/tasks_v06/
+assets/fonts/

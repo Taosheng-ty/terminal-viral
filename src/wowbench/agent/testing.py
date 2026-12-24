@@ -87,6 +87,7 @@ class FakeSandbox:
         self.commands: list[str] = []
         self.started = False
         self.closed = False
+        self.start_attempts = 1
         FakeSandbox.instances.append(self)
 
     def start(self):

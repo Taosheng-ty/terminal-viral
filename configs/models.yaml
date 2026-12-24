@@ -1997,3 +1997,129 @@ models:
     release_date_source: bedrock modelLifecycle.startOfLifeTime
     verified_at: '2026-12-20'
     notes: ''
+  # ---- self-hosted open-weight models (vLLM/SGLang on this host; see docs/selfhost_serving.md). Hand-maintained:
+  # `wowbench probe-models` cannot discover these, so re-add them if the file is regenerated.
+  qwen4-35b-a3b:
+    family: open
+    api: openai_chat
+    model_id: Qwen4-35B-A3B-FP8
+    base_url: http://127.0.0.1:8401/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities:
+    - image
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    reasoning:
+      extra_body:
+        chat_template_kwargs:
+          reasoning_effort: high
+          preserve_thinking: true
+    concurrency: 8
+    release_date: '2026-12-09'
+    release_date_source: huggingface Qwen/Qwen4-35B-A3B-FP8 (self-hosted, vLLM)
+    verified_at: '2026-12-20'
+    notes: 'self-hosted with scripts/serve/serve_vllm.sh Qwen4-35B-A3B-FP8 8401 4,5,6 ; FP8, vision, native tools'
+  deepseek-v4.1-flash:
+    family: open
+    api: openai_chat
+    model_id: DeepSeek-V4.1-Flash-1214
+    base_url: http://127.0.0.1:8411/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities:
+    - image
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    concurrency: 8
+    release_date_source: huggingface (self-hosted, vLLM nightly)
+    verified_at: '2026-12-20'
+    notes: 'node 10.4.159.45 via ssh tunnel; DeepseekV41ForCausalLM (vision_config present; images + native tools verified by smoke_deepseek 3/3 ok, vLLM nightly TP=8)'
+  glm-5.3-flash-selfhost:
+    family: open
+    api: openai_chat
+    model_id: GLM-5.3-Flash
+    base_url: http://127.0.0.1:8412/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities:
+    - image
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    concurrency: 8
+    release_date_source: huggingface (self-hosted, vLLM nightly)
+    verified_at: '2026-12-20'
+    notes: 'served on node 10.4.151.165 (TP=8, since 2026-12-21 04:14 UTC) via ssh tunnel 127.0.0.1:8412; earlier node 10.4.162.110; Glm5NextForConditionalGeneration, fp8, vision; images + native tools verified by smoke_glm53flash 3/3 ok'
+  mimo-v2.6-pro-rl:
+    family: open
+    api: openai_chat
+    model_id: MiMo-V2.6-Pro-RL
+    base_url: http://127.0.0.1:8413/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities:
+    - image
+    - audio
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    concurrency: 8
+    release_date_source: huggingface (self-hosted, vLLM nightly)
+    verified_at: unverified
+    notes: 'node 10.4.159.45 via ssh tunnel; try MiMoV2OmniForCausalLM (image+audio) first, else text tower (then set modalities: [])'
+  minimax-m3.1-flash:
+    family: open
+    api: openai_chat
+    model_id: MiniMax-M3.1-Flash
+    base_url: http://127.0.0.1:8414/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities:
+    - image
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    concurrency: 8
+    release_date_source: huggingface (self-hosted, vLLM nightly)
+    verified_at: '2026-12-20'
+    notes: 'LOCAL host GPUs 4,5,6 (TP=1, PP=3; TP=2 leaves no KV memory), 127.0.0.1:8414; mxfp8, vision; tools + images verified by smoke_minimax; slow: ~38 tok/s per stream, 1-1.2k s per episode'
+  ergo:
+    family: open
+    api: openai_chat
+    model_id: Ergo
+    base_url: http://127.0.0.1:8416/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities: []
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    concurrency: 8
+    release_date_source: huggingface (self-hosted, vLLM nightly)
+    verified_at: unverified
+    notes: 'node 10.4.159.45 via ssh tunnel; ErgoForCausalLM, mxfp4, text only (vLLM nightly)'
+  glm-5.3-selfhost:
+    family: open
+    api: openai_chat
+    model_id: GLM-5.3
+    base_url: http://127.0.0.1:8417/v1
+    api_key_env: OPENAI_COMPAT_API_KEY
+    region: local
+    modalities: []
+    tool_use: true
+    max_output_tokens: 16000
+    context_window: 131072
+    max_images: 32
+    concurrency: 8
+    release_date_source: huggingface (self-hosted, vLLM nightly)
+    verified_at: unverified
+    notes: 'node 10.4.159.45 via ssh tunnel; GlmMoeDsaForCausalLM, fp8, text only'

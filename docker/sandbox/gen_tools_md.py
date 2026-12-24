@@ -48,6 +48,8 @@ for g, pkgs in groups.items():
             pass
     print(f"- **{g}**: " + ", ".join(items))
 print("\nImport names that differ from package names: `cv2` (opencv), `skimage`, `sklearn`, `PIL`, `fitz` (pymupdf), `chess`, `docx`, `yaml`.")
+print("NOT installed (do not try): openai-whisper (`import whisper`; use `faster_whisper`), speech_recognition, pocketsphinx, "
+      "tesserocr (use pytesseract), transformers, paddleocr, nltk, rapidfuzz, pdf2image (use pymupdf).")
 print("\n## Pre-downloaded model weights (usable offline)\n")
 R = "/opt/models"
 def has(p): return os.path.exists(os.path.join(R, p))

@@ -233,3 +233,14 @@ def test_check_ground_truth():
 
 def test_first_number():
     assert first_number("−5") == -5 and first_number("12 apples and 3 pears") == 12
+
+
+# ---- harness audit 2026-12-20: `#` is part of a token (note names), accidentals are normalised
+def test_sharp_sign_is_not_stripped_as_punctuation():
+    assert normalize_text("C#") == "c#" and normalize_text("C") == "c"
+    assert not run("exact_string", "C", "C#")[1]                         # used to match: "#" became a space
+    assert run("exact_string", "C#", "C#")[1] and run("exact_string", "D♯", "D#")[1]
+    assert run("exact_string", "Bb", "B♭")[1]
+    assert run("exact_string", "D", "D sharp", {"aliases": ["D#", "D♯"]})[1] is False
+    assert run("exact_string", "D#", "D sharp", {"aliases": ["D#", "D♯"]})[1]
+    assert normalize_text("Yp#4839") == "yp#4839" and normalize_text("#7") == "7" and normalize_text("item #3") == "item 3"
