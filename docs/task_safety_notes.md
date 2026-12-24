@@ -1,4 +1,4 @@
-# WowBench 任务敏感性说明
+# Terminal-Wild 任务敏感性说明
 
 每个可能触发模型拒答或安全拦截的任务：为什么会被拒、怎么换输入保留同样的能力机制、以及更安全的同类任务。实际观测到的拒答率在评测完成后由 `runs/<run>/report.md` 补充。源数据：`data/task_safety_notes.jsonl`。
 

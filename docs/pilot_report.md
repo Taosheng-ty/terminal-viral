@@ -1,4 +1,4 @@
-# WowBench V1 试测报告（266 道真实输入题）
+# Terminal-Wild V1 试测报告（266 道真实输入题）
 
 日期：2026-12-20。报告数据：`runs/report_pilot_266/`（12768 条作答已打分）。分类明细表：`docs/pilot_category_table.md`。
 
