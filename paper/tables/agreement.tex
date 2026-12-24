@@ -1,13 +1,15 @@
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-item & agree (of 50) & Cohen's $\kappa$ \\
+item & \multicolumn{2}{c}{wave 1: random sample ($n=50$)} & \multicolumn{2}{c}{wave 2: remaining released ($n=61$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & agree & Cohen's $\kappa$ & agree & Cohen's $\kappa$ \\
 \midrule
-verdict (KEEP / EXCLUDE) & 35 & 0.25 \\
-input leak flag & 48 & 0.00 \\
-ground-truth flag & 47 & 0.63 \\
-verifier flag & 43 & 0.17 \\
-genuine-success judgement & 43 & 0.15 \\
-rights concern & 49 & 0.95 \\
-verifier robustness, exact / within one point & 29 / 47 & -- \\
+verdict (KEEP / EXCLUDE) & 35 & 0.25 & 54 & 0.00 \\
+input leak flag & 48 & 0.00 & 60 & 0.00 \\
+ground-truth flag & 47 & 0.63 & 61 & -- \\
+verifier flag & 43 & 0.17 & 56 & 0.00 \\
+genuine-success judgement & 43 & 0.15 & 59 & 0.00 \\
+rights concern & 49 & 0.95 & 60 & 0.96 \\
+verifier robustness, exact / within one point & 29 / 47 & -- & 31 / 60 & -- \\
 \bottomrule
 \end{tabular}
