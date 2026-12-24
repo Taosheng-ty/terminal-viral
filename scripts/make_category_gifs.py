@@ -17,7 +17,12 @@ from PIL import Image, ImageDraw, ImageFont
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-FF = "/mnt/nvme/toyng/venvs/wowbench/lib/python3.12/site-packages/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v9.0.2"
+import os as _os
+try:
+    import imageio_ffmpeg as _iff
+    FF = _os.environ.get("FFMPEG", _iff.get_ffmpeg_exe())
+except Exception:  # pragma: no cover
+    FF = _os.environ.get("FFMPEG", "ffmpeg")
 W, H = 480, 400           # media frames are W x (H-40) = 480 x 360
 FPS = 7
 MEDIA_S = 7.0             # seconds of media shown

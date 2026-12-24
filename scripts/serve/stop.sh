@@ -4,9 +4,9 @@
 #   scripts/serve/stop.sh            # list running wowbench-serve-* containers
 #   scripts/serve/stop.sh <name|all> # stop + remove one container (full name or unique suffix) or all of them
 #
-# The container log is saved to $LOG_DIR (default /mnt/nvme/toyng/models/_serve_logs) before removal.
+# The container log is saved to $LOG_DIR (default <models-dir>/_serve_logs) before removal.
 set -euo pipefail
-LOG_DIR="${LOG_DIR:-/mnt/nvme/toyng/models/_serve_logs}"
+LOG_DIR="${LOG_DIR:-${MODELS_DIR:-$HOME/models}/_serve_logs}"
 D="${DOCKER:-sg docker -c}"
 
 list() { $D "docker ps -a --filter name=^wowbench-serve- --format '{{.Names}}\t{{.Status}}\t{{.Ports}}'"; }

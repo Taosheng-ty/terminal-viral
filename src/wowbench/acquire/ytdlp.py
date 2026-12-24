@@ -12,7 +12,7 @@ from typing import Optional
 
 from ..media import ffmpeg_exe
 
-DENO_DIR = "/home/toyng/.deno/bin"
+DENO_DIR = os.path.expanduser(os.environ.get("DENO_DIR", "~/.deno/bin"))
 MAX_FILESIZE = "500M"
 
 

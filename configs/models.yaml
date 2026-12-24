@@ -2038,7 +2038,7 @@ models:
     concurrency: 8
     release_date_source: huggingface (self-hosted, vLLM nightly)
     verified_at: '2026-12-20'
-    notes: 'node 10.4.159.45 via ssh tunnel; DeepseekV41ForCausalLM (vision_config present; images + native tools verified by smoke_deepseek 3/3 ok, vLLM nightly TP=8)'
+    notes: 'node <node1> via ssh tunnel; DeepseekV41ForCausalLM (vision_config present; images + native tools verified by smoke_deepseek 3/3 ok, vLLM nightly TP=8)'
   glm-5.3-flash-selfhost:
     family: open
     api: openai_chat
@@ -2055,7 +2055,7 @@ models:
     concurrency: 8
     release_date_source: huggingface (self-hosted, vLLM nightly)
     verified_at: '2026-12-20'
-    notes: 'served on node 10.4.151.165 (TP=8, since 2026-12-21 04:14 UTC) via ssh tunnel 127.0.0.1:8412; earlier node 10.4.162.110; Glm5NextForConditionalGeneration, fp8, vision; images + native tools verified by smoke_glm53flash 3/3 ok'
+    notes: 'served on node <node3> (TP=8, since 2026-12-21 04:14 UTC) via ssh tunnel 127.0.0.1:8412; earlier node <node2>; Glm5NextForConditionalGeneration, fp8, vision; images + native tools verified by smoke_glm53flash 3/3 ok'
   mimo-v2.6-pro-rl:
     family: open
     api: openai_chat
@@ -2073,7 +2073,7 @@ models:
     concurrency: 8
     release_date_source: huggingface (self-hosted, vLLM nightly)
     verified_at: unverified
-    notes: 'node 10.4.159.45 via ssh tunnel; try MiMoV2OmniForCausalLM (image+audio) first, else text tower (then set modalities: [])'
+    notes: 'node <node1> via ssh tunnel; try MiMoV2OmniForCausalLM (image+audio) first, else text tower (then set modalities: [])'
   minimax-m3.1-flash:
     family: open
     api: openai_chat
@@ -2106,7 +2106,7 @@ models:
     concurrency: 8
     release_date_source: huggingface (self-hosted, vLLM nightly)
     verified_at: unverified
-    notes: 'node 10.4.159.45 via ssh tunnel; ErgoForCausalLM, mxfp4, text only (vLLM nightly)'
+    notes: 'node <node1> via ssh tunnel; ErgoForCausalLM, mxfp4, text only (vLLM nightly)'
   glm-5.3-selfhost:
     family: open
     api: openai_chat
@@ -2122,4 +2122,4 @@ models:
     concurrency: 8
     release_date_source: huggingface (self-hosted, vLLM nightly)
     verified_at: unverified
-    notes: 'node 10.4.159.45 via ssh tunnel; GlmMoeDsaForCausalLM, fp8, text only'
+    notes: 'node <node1> via ssh tunnel; GlmMoeDsaForCausalLM, fp8, text only'

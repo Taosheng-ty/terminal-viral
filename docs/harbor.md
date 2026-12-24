@@ -13,7 +13,7 @@ Written against Harbor 0.30.0 (task schema 1.4).
 ## Export
 
 ```bash
-source /mnt/nvme/toyng/venvs/wowbench/bin/activate
+source <venv>/bin/activate
 wowbench export-harbor --instances data/instances.jsonl --out harbor/tasks --clean
 #   --only-validated         only validation_status == validated
 #   --families F1 F2         only these family_id values

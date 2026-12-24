@@ -14,7 +14,7 @@ Outputs (paper/tables/):
   stats.json       the numbers quoted in the text
 Also writes docs/v1_release/flags.jsonl (flag rules below) and docs/v1_release/results_matrix.csv (model x task pass@1).
 
-Usage: /mnt/nvme/toyng/venvs/<venv>/bin/python paper/gen_tables.py
+Usage: python paper/gen_tables.py  (from the project venv)
 """
 from __future__ import annotations
 import json, math, random, collections, statistics as st, csv

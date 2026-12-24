@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download one or more Hugging Face model repos into /mnt/nvme/toyng/models/<name>.
+# Download one or more Hugging Face model repos into <models-dir>/<name>.
 #
 #   scripts/serve/download.sh <org/repo>[=<local_name>] [...]
 #
@@ -9,13 +9,13 @@
 # that on the volume. Progress and a throughput line per repo go to stdout; the queue runner redirects to
 # $MODELS_DIR/_download.log.
 #
-# Env: MODELS_DIR (default /mnt/nvme/toyng/models), MIN_FREE_GB (default 3000), HF_TOKEN (optional),
+# Env: MODELS_DIR (default <models-dir>), MIN_FREE_GB (default 3000), HF_TOKEN (optional),
 #      HF_MAX_WORKERS (default 16).
 set -uo pipefail
 
-MODELS_DIR="${MODELS_DIR:-/mnt/nvme/toyng/models}"
+MODELS_DIR="${MODELS_DIR:-$HOME/models}"
 MIN_FREE_GB="${MIN_FREE_GB:-3000}"
-VENV="${WOWBENCH_VENV:-/mnt/nvme/toyng/venvs/wowbench}"
+VENV="${WOWBENCH_VENV:-<venv>}"
 HF_MAX_WORKERS="${HF_MAX_WORKERS:-16}"
 
 if [[ $# -lt 1 ]]; then

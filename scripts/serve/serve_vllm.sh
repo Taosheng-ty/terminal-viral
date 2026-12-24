@@ -3,7 +3,7 @@
 #
 #   scripts/serve/serve_vllm.sh <model_dir> <port> <gpu_ids> [extra vllm args...]
 #
-#   model_dir  directory name under $MODELS_DIR (/mnt/nvme/toyng/models) or an absolute path below it
+#   model_dir  directory name under $MODELS_DIR (<models-dir>) or an absolute path below it
 #   port       host port; the container's 8000 is published as 127.0.0.1:<port> (never 0.0.0.0)
 #   gpu_ids    comma separated GPU indices, e.g. 4,5,6 ; tensor parallel size = number of ids unless -tp is given
 #   extra      appended to `vllm serve` (e.g. --max-model-len 131072 --gpu-memory-utilization 0.9)
@@ -21,7 +21,7 @@ set -euo pipefail
 
 if [[ $# -lt 3 ]]; then sed -n '2,22p' "$0"; exit 2; fi
 MODEL_ARG="$1"; PORT="$2"; GPUS="$3"; shift 3
-MODELS_DIR="${MODELS_DIR:-/mnt/nvme/toyng/models}"
+MODELS_DIR="${MODELS_DIR:-$HOME/models}"
 VLLM_IMAGE="${VLLM_IMAGE:-vllm/vllm-openai:nightly}"   # 0.36.0rc1.dev432+g4e761c0cd (2026-12-20); v0.35.0 lacks Qwen4Moe/Ergo
 MAX_MODEL_LEN="${MAX_MODEL_LEN:-131072}"
 MM_IMAGES="${MM_IMAGES:-32}"

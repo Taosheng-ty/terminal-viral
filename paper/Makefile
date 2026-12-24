@@ -1,5 +1,5 @@
 # Build with tectonic (downloads acmart and packages on first run).
-TECTONIC ?= /home/toyng/.local/bin/tectonic
+TECTONIC ?= tectonic
 all: main.pdf
 main.pdf: main.tex refs.bib $(wildcard figures/*)
 	$(TECTONIC) --keep-logs main.tex

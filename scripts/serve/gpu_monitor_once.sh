@@ -6,7 +6,7 @@ aws ec2 describe-instances --region us-west-2 --filters Name=instance-type,Value
   | awk '{print $1, ($2 ~ /baseModelingTeam/)?"ASG":"Batch"}' > /tmp/free_gpus_$$.txt
 probe() {
   ip=$1; role=$2
-  r=$(timeout 25 ssh -i /home/toyng/.ssh/id_rsa_ec2_new -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new toyng@$ip \
+  r=$(timeout 25 ssh -i ${SSH_KEY:-$HOME/.ssh/id_rsa} -o BatchMode=yes -o ConnectTimeout=6 -o StrictHostKeyChecking=accept-new ${SSH_USER:-$USER}@$ip \
       'nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits | tr -d " " | tr "\n" ";"; echo " load=$(cut -d" " -f1 /proc/loadavg)"' 2>/dev/null) || { echo "$ip $role NA"; return; }
   gpus=${r%% *}; load=${r##*load=}
   free=0; ids=""; used=""
