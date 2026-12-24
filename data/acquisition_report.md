@@ -1,4 +1,4 @@
-# WowBench Phase A - source acquisition and availability report
+# Terminal-Viral Phase A - source acquisition and availability report
 
 Generated 2026-12-20T03:19:46Z. Network: anonymous, single AWS IP, no cookies present in `secrets/cookies/` (none).
 

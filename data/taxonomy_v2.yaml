@@ -1,4 +1,4 @@
-_comment: WowBench taxonomy v2. categories/sub_types are the normalised taxonomy. proposed_category_map gives the default (category, sub_type) for every free-text proposed_category used by the annotators
+_comment: Terminal-Viral taxonomy v2. categories/sub_types are the normalised taxonomy. proposed_category_map gives the default (category, sub_type) for every free-text proposed_category used by the annotators
   (majority of its rows; "*" = sub-type decided per row by no_task_rules). idea_key_overrides lists idea_keys whose category/sub_type differs from their proposed_category default (decided from the mechanism
   and task text). The authoritative per-idea assignment is data/canonical_ideas.yaml; this file is the fallback for new rows. A proposed_category that is already a taxonomy category name maps to that category
   with a default sub-type; list the idea_key in canonical_ideas.yaml to set the real sub-type.
